@@ -1,16 +1,139 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#124b91"><title>Ewaldi Tactic Board</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;font:16px system-ui;color:#173454}header{background:#124b91;color:white;padding:16px;font-weight:800;font-size:23px}main{max-width:1100px;margin:auto;padding:12px}button,input,select{font:inherit;padding:10px;border:1px solid #a9bed5;border-radius:8px;background:white;color:#173454}button.active{background:#124b91;color:white}nav{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}svg{width:100%;max-height:68vh;touch-action:none;background:#dcb987;border-radius:10px;display:block}small{display:block;margin:10px 0}input{min-width:120px;flex:1}</style><header>EWALDI · TACTIC BOARD 2.0</header><main><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Gegneranalyse & Spielvorbereitung</b></summary><nav><select id="opSaved"></select><button onclick="opLoad()">Laden</button><button onclick="opNew()">Neue Analyse</button><button onclick="opDelete()">Löschen</button></nav><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><label style="display:grid;gap:4px">Gegner<input id="opName" placeholder="Gegner"></label><label style="display:grid;gap:4px">Spieltermin<input id="opDate" type="date"></label><label style="display:grid;gap:4px">Eigene Mannschaft<select id="opTeam"><option>wC</option><option>wD</option><option>Andere</option></select></label><label style="display:grid;gap:4px">Ergebnis / Hinspiel<input id="opResult" placeholder="Ergebnis / Hinspiel"></label><label style="display:grid;gap:4px">Gegnerische Abwehr<textarea id="opDefense" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Gegnerischer Angriff<textarea id="opAttack" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Auffällige Spielerinnen / Nummern<textarea id="opPlayers" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Stärken<textarea id="opStrength" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Schwächen<textarea id="opWeak" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Unser Angriffsplan<textarea id="opOwnAttack" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Unser Abwehrplan<textarea id="opOwnDefense" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Drei Spielziele<textarea id="opGoals" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Nachbesprechung / Erkenntnisse<textarea id="opReview" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label></div><nav><label>Verknüpfter Spielzug <select id="opTactic" onfocus="opLinks()"></select></label><button onclick="opOpenTactic()">Spielzug auf Tafel laden</button></nav><nav><button onclick="opSave()">Analyse speichern</button><button onclick="opPrint()">Drucken / PDF</button><button onclick="opBackup()">Datensicherung exportieren</button><label>Datensicherung importieren <input type="file" accept="application/json,.json" onchange="opRestore(this)"></label></nav><small id="opStatus" role="status"></small></details><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Trainingsplanung & Übungsbibliothek</b></summary><nav><input id="trTitle" placeholder="Trainingstitel"><input id="trDate" type="date"><select id="trTeam"><option>wC</option><option>wD</option><option>wC + wD</option></select><select id="trSlot" onchange="trRender()"><option value="90">Dienstag · Aplerbeck II · 90 Min.</option><option value="120">Donnerstag · Europaschule · 120 Min.</option><option value="0">Individuell</option></select></nav><nav><select id="trExercise" onchange="trFill()"></select><button onclick="trFill()">Übung übernehmen</button></nav><nav><input id="trName" placeholder="Übungsname"><input id="trMinutes" type="number" min="1" max="240" value="10"><select id="trCategory"><option>Angriff</option><option>Abwehr</option><option>Koordination</option><option>Athletik</option><option>Spielform</option></select></nav><textarea id="trDesc" placeholder="Aufbau, Ablauf und Trainerhinweise" style="width:100%;min-height:110px;font:inherit"></textarea><nav><input id="trMaterial" placeholder="Material"><select id="trLink" onfocus="trLinks()"></select><button onclick="trAdd()">+ Zum Training</button><button onclick="trSaveExercise()">In Bibliothek speichern</button></nav><div id="trItems"></div><b id="trTotal"></b><nav><button onclick="trSave()">Training speichern</button><select id="trSaved"></select><button onclick="trLoad()">Laden</button><button onclick="trDelete()">Löschen</button><button onclick="trPrint()">Drucken / PDF</button><button onclick="trNew()">Neues Training</button></nav></details><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Ewaldi-Spielsysteme & Vorlagen</b></summary><nav><select id="template"></select><select id="branch"><option value="0">Grundvariante</option><option value="1">Alternative</option></select><button onclick="loadTemplate()">Vorlage laden</button></nav><div id="templateInfo" style="line-height:1.5"></div></details><details style="background:white;padding:12px;border-radius:8px"><summary><b>Mannschaften & Kader</b></summary><nav><select id="team"></select><button onclick="newTeam()">+ Mannschaft</button><button onclick="renameTeam()">Umbenennen</button><button onclick="deleteTeam()">Mannschaft löschen</button><label>Farbe <input id="teamColor" type="color" style="min-width:40px" onchange="changeColor()"></label></nav><nav><input id="pn" placeholder="Name"><input id="nr" placeholder="Nummer" maxlength="3"><select id="pos"></select><button onclick="addPlayer()">+ Spielerin</button></nav><div id="roster"></div><nav><button onclick="applyTeam(0)">Als eigenes Team aufstellen</button><button onclick="applyTeam(1)">Als Gegner aufstellen</button><button onclick="saveLineup()">Aufstellung speichern</button><button onclick="loadLineup()">Aufstellung laden</button></nav><small>Zum Wechseln einer Spielerin erst ihre Position auf der Tafel antippen (Werkzeug Spieler), dann im Kader auf Einwechseln klicken.</small></details><nav><label>Anzeige <select id="displayMode" onchange="draw()"><option value="position">Position</option><option value="name">Name</option><option value="number">Nummer</option></select></label><span id="selectedInfo"></span></nav><nav id="tools"></nav><svg id="field" viewBox="0 0 600 400"></svg><nav><button onclick="setup(0)">6:0</button><button onclick="setup(1)">5:1</button><button onclick="undo()">↶ Rückgängig</button><button onclick="lines=[];draw()">Pfeile löschen</button><button onclick="flip()">Ganz-/Halbfeld</button><button onclick="exportImage()">PNG exportieren</button></nav><nav><input id="name" placeholder="Name des Spielzugs"><button onclick="save()">Speichern</button><select id="library"></select><button onclick="load()">Laden</button><button onclick="removeSaved()">Löschen</button></nav><nav><button onclick="captureFrame()">+ Schritt aufnehmen</button><button onclick="stepFrame(-1)">◀</button><span id="frameInfo" style="align-self:center"></span><button onclick="stepFrame(1)">▶</button><button onclick="deleteFrame()">Schritt löschen</button><button onclick="clearFrames()">Animation leeren</button></nav><nav><button onclick="playFrames()">▶ Abspielen</button><button onclick="stopFrames()">■ Stopp</button><select id="speed"><option value="1800">Langsam</option><option value="1000" selected>Normal</option><option value="500">Schnell</option></select><label><input id="loop" type="checkbox" style="min-width:0"> Wiederholen</label><button onclick="fullscreen()">Vollbild</button><button onclick="demo()">Beispiel: Kreuzung</button></nav><small id="status">Spieler und Ball mit dem Finger verschieben. Für Pfeile Werkzeug wählen und auf dem Feld ziehen.</small></main><script>
-const svg=document.getElementById('field'), NS='http://www.w3.org/2000/svg';let frames=[],frameIndex=-1,playing=false,raf=0;let players=[],lines=[],history=[],mode='Spieler',drag=null,full=false;const modes=['Spieler','Laufweg','Passweg','Sperre','Freihand'];function el(tag,a={},txt){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;svg.append(e);return e}function snapshot(){history.push(JSON.stringify({players,lines,full}));if(history.length>50)history.shift()}function undo(){stopFrames();if(history.length){Object.assign(window,{});let s=JSON.parse(history.pop());players=s.players;lines=s.lines;full=s.full;draw()}}function setup(f){let previous=players;selected=-1;stopFrames();frames=[];frameIndex=-1;frameLabel();snapshot();players=[...[[55,75,'LA'],[150,310,'RL'],[300,350,'RM'],[450,310,'RR'],[545,75,'RA'],[282,248,'KM'],[300,30,'TW']].map(([x,y,t])=>({x,y,t,c:'#1558ad'})),...(f?[[103,135],[157,183],[300,300],[300,214],[443,183],[497,135]]:[[103,135],[157,183],[245,214],[355,214],[443,183],[497,135]]).map(([x,y],i)=>({x,y,t:String(i+1),c:'#c83e45'})),{x:320,y:315,t:'',c:'#f28b16',ball:true}];players.forEach((p,i)=>{let old=previous[i];if(old&&!p.ball&&old.team){p.name=old.name;p.number=old.number;p.team=old.team;p.c=old.c}});lines=[];draw()}function flip(){stopFrames();snapshot();full=!full;draw()}function draw(){svg.innerHTML='';svg.setAttribute('viewBox',full?'0 0 600 800':'0 0 600 400');el('rect',{width:600,height:full?800:400,fill:'#dcb987'});let defs=el('defs');defs.innerHTML='<marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#173454"/></marker>';function half(y,sign){let g=el('g',{transform:`translate(0 ${y}) scale(1 ${sign})`});g.innerHTML='<path d="M84 12 A173 173 0 0 0 257 185 H343 A173 173 0 0 0 516 12" fill="#83b6d2" stroke="white" stroke-width="3"/><path d="M12 101 A259 259 0 0 0 257 271 H343 A259 259 0 0 0 588 101" fill="none" stroke="white" stroke-width="3" stroke-dasharray="12 9"/><rect x="255" y="2" width="90" height="10" fill="white" stroke="#173454"/><path d="M285 214 H315 M290 127 H310" stroke="white" stroke-width="3"/>'}half(0,1);if(full)half(800,-1);el('rect',{x:12,y:12,width:576,height:full?776:388,fill:'none',stroke:'white','stroke-width':3});if(full)el('path',{d:'M12 400 H588',stroke:'white','stroke-width':3});for(let l of lines){let pts=l.pts;el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#173454','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':l.mode==='Passweg'?'9 7':'none','marker-end':['Laufweg','Passweg'].includes(l.mode)?'url(#arrow)':''});if(l.mode==='Sperre'){let a=pts[0],b=pts.at(-1),dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;el('line',{x1:b[0]-dy/n*13,y1:b[1]+dx/n*13,x2:b[0]+dy/n*13,y2:b[1]-dx/n*13,stroke:'#173454','stroke-width':5})}}players.forEach((p,i)=>{el('circle',{cx:p.x,cy:p.y,r:p.ball?9:17,fill:p.c,stroke:'white','stroke-width':2,'data-i':i});el('text',{x:p.x,y:p.y+5,'text-anchor':'middle',fill:'white','font-size':document.getElementById('displayMode').value==='name'?10:13,'font-weight':700,'pointer-events':'none'},labelFor(p));if(!p.ball&&i===selected)el('circle',{cx:p.x,cy:p.y,r:20,fill:'none',stroke:'#ffdf00','stroke-width':3,'pointer-events':'none'})})}function point(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(svg.getScreenCTM().inverse());return [Math.max(12,Math.min(588,q.x)),Math.max(12,Math.min(full?788:388,q.y))]}svg.onpointerdown=e=>{if(playing)return;let p=point(e);if(mode==='Spieler'){let i=players.findIndex(a=>Math.hypot(a.x-p[0],a.y-p[1])<22);if(i<0)return;selected=i;document.getElementById("selectedInfo").textContent="Ausgewählt: "+labelFor(players[i]);snapshot();drag={i};draw()}else{snapshot();let l={mode,pts:[p,p]};lines.push(l);drag={l}}svg.setPointerCapture(e.pointerId)};svg.onpointermove=e=>{if(!drag)return;let p=point(e);if(drag.i!==undefined){players[drag.i].x=p[0];players[drag.i].y=p[1]}else if(mode==='Freihand')drag.l.pts.push(p);else drag.l.pts[1]=p;draw()};svg.onpointerup=svg.onpointercancel=()=>drag=null;function tool(m){mode=m;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('active',b.textContent===m))}for(let m of modes){let b=document.createElement('button');b.textContent=m;b.onclick=()=>tool(m);document.getElementById('tools').append(b)}function data(){try{return JSON.parse(localStorage.getItem('ewaldi-board')||'{}')}catch{return {}}}function refresh(){let s=document.getElementById('library');s.innerHTML='';Object.keys(data()).forEach(k=>s.add(new Option(k,k)))}function save(){let n=document.getElementById('name').value.trim();if(!n)return alert('Bitte Namen eingeben');let d=data();d[n]={players,lines,full,frames};try{localStorage.setItem('ewaldi-board',JSON.stringify(d));refresh();document.getElementById('library').value=n;document.getElementById('status').textContent='Gespeichert: '+n}catch{alert('Lokaler Speicher nicht verfügbar')}}function load(){let n=document.getElementById('library').value,s=data()[n];if(!s)return;stopFrames();frames=s.frames||[];frameIndex=-1;frameLabel();snapshot();players=s.players;lines=s.lines;full=s.full;document.getElementById('name').value=n;draw()}function removeSaved(){let n=document.getElementById('library').value;if(!n||!confirm(n+' löschen?'))return;let d=data();delete d[n];localStorage.setItem('ewaldi-board',JSON.stringify(d));refresh()}function exportImage(){let copy=svg.cloneNode(true);copy.setAttribute('xmlns',NS);copy.setAttribute('width',1200);copy.setAttribute('height',full?1600:800);let u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));let im=new Image();im.onload=()=>{let c=document.createElement('canvas');c.width=1200;c.height=full?1600:800;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);let a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Ewaldi-Spielzug.png';a.click()};im.src=u}function clone(x){return JSON.parse(JSON.stringify(x))}
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="ewaldi-build" content="2.1-beta.1"><meta name="theme-color" content="#124b91"><title>Ewaldi Tactic Board 2.1 Beta</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;font:16px system-ui;color:#173454}header{background:#124b91;color:white;padding:16px;font-weight:800;font-size:23px}main{max-width:1100px;margin:auto;padding:12px}button,input,select{font:inherit;padding:10px;border:1px solid #a9bed5;border-radius:8px;background:white;color:#173454}button.active{background:#124b91;color:white}nav{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}svg{width:100%;max-height:68vh;touch-action:none;background:#dcb987;border-radius:10px;display:block}small{display:block;margin:10px 0}input{min-width:120px;flex:1}[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header button{font-size:15px;flex-shrink:0}
+button{cursor:pointer}
+#field{aspect-ratio:3/2;background:transparent}
+#field[viewBox="0 0 600 800"]{aspect-ratio:3/4}
+body.tactic-view{overflow:hidden;background:#173454}
+.tactic-view>header,.tactic-view>main{display:none}
+#tacticBoard{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#173454}
+#tacticBoard nav{justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;margin:0;padding:4px;gap:4px;scrollbar-width:thin}
+#tacticBoard button,#freeTools button{min-width:42px;min-height:42px;padding:4px;font-size:19px;flex:none}
+.swatch{display:inline-block;width:17px;height:17px;border-radius:50%;vertical-align:middle;border:1px solid #fff}
+.cone.swatch{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#fieldViewport{min-width:0;min-height:0;padding:0 4px;display:grid}
+#fieldViewport #field{width:100%;height:100%;aspect-ratio:auto;max-height:none;min-height:0}
+@media(min-width:650px) and (orientation:landscape){
+ #tacticBoard{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}
+ #tacticBoard nav{flex-direction:column;justify-content:safe center;overflow-x:hidden;overflow-y:auto}
+ #fieldViewport{padding:4px 0}
+}
+@media(max-width:500px){header{font-size:17px}}
+#tacticDialog{width:min(580px,calc(100% - 24px));max-height:86dvh;border:1px solid #a9bed5;border-radius:12px;color:#173454;padding:16px;box-shadow:0 12px 50px #1734}
+#tacticDialog::backdrop{background:#173454a0}
+#tacticDialog .dismiss{float:right;min-width:42px}
+#tacticDialog h2{margin-top:0;padding-right:48px}
+#tacticDialog select,#tacticDialog input,#trainingDevelopment select{max-width:100%}
+.exercise-source{font-size:.875rem;line-height:1.55}
+.exercise-text{white-space:pre-line;line-height:1.5}
+
+#trainingDevelopment nav{flex-wrap:wrap}
+#trainingDevelopment label{min-width:0;max-width:100%}
+#tacticBoard nav{min-width:0;min-height:0}
+
+header{flex-wrap:wrap}
+</style><header>EWALDI · TACTIC BOARD 2.1 Beta <button onclick="setView(true)">Tafelmodus</button></header><main><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Gegneranalyse & Spielvorbereitung</b></summary><nav><select id="opSaved"></select><button onclick="opLoad()">Laden</button><button onclick="opNew()">Neue Analyse</button><button onclick="opDelete()">Löschen</button></nav><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><label style="display:grid;gap:4px">Gegner<input id="opName" placeholder="Gegner"></label><label style="display:grid;gap:4px">Spieltermin<input id="opDate" type="date"></label><label style="display:grid;gap:4px">Eigene Mannschaft<select id="opTeam"><option>wC</option><option>wD</option><option>Andere</option></select></label><label style="display:grid;gap:4px">Ergebnis / Hinspiel<input id="opResult" placeholder="Ergebnis / Hinspiel"></label><label style="display:grid;gap:4px">Gegnerische Abwehr<textarea id="opDefense" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Gegnerischer Angriff<textarea id="opAttack" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Auffällige Spielerinnen / Nummern<textarea id="opPlayers" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Stärken<textarea id="opStrength" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Schwächen<textarea id="opWeak" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Unser Angriffsplan<textarea id="opOwnAttack" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Unser Abwehrplan<textarea id="opOwnDefense" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Drei Spielziele<textarea id="opGoals" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label><label style="display:grid;gap:4px">Nachbesprechung / Erkenntnisse<textarea id="opReview" rows="3" style="font:inherit;padding:8px;border:1px solid #a9bed5;border-radius:8px;resize:vertical"></textarea></label></div><nav><label>Verknüpfter Spielzug <select id="opTactic" onfocus="opLinks()"></select></label><button onclick="opOpenTactic()">Spielzug auf Tafel laden</button></nav><nav><button onclick="opSave()">Analyse speichern</button><button onclick="opPrint()">Drucken / PDF</button><button onclick="opBackup()">Datensicherung exportieren</button><label>Datensicherung importieren <input type="file" accept="application/json,.json" onchange="opRestore(this)"></label></nav><small id="opStatus" role="status"></small></details><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Trainingsplanung & Übungsbibliothek</b></summary><nav><input id="trTitle" placeholder="Trainingstitel"><input id="trDate" type="date"><select id="trTeam"><option>wC</option><option>wD</option><option>wC + wD</option></select><select id="trSlot" onchange="trRender()"><option value="90">Dienstag · Aplerbeck II · 90 Min.</option><option value="120">Donnerstag · Europaschule · 120 Min.</option><option value="0">Individuell</option></select></nav><nav><select id="trExercise" onchange="trFill()"></select><button onclick="trFill()">Übung übernehmen</button></nav><nav><input id="trName" placeholder="Übungsname"><input id="trMinutes" type="number" min="1" max="240" value="10"><select id="trCategory"><option>Angriff</option><option>Abwehr</option><option>Koordination</option><option>Athletik</option><option>Spielform</option></select></nav><textarea id="trDesc" placeholder="Aufbau, Ablauf und Trainerhinweise" style="width:100%;min-height:110px;font:inherit"></textarea><nav><input id="trMaterial" placeholder="Material"><select id="trLink" onfocus="trLinks()"></select><button onclick="trAdd()">+ Zum Training</button><button onclick="trSaveExercise()">In Bibliothek speichern</button></nav><div id="trItems"></div><b id="trTotal"></b><nav><button onclick="trSave()">Training speichern</button><select id="trSaved"></select><button onclick="trLoad()">Laden</button><button onclick="trDelete()">Löschen</button><button onclick="trPrint()">Drucken / PDF</button><button onclick="trNew()">Neues Training</button></nav></details><details style="background:white;padding:12px;border-radius:8px;margin:10px 0"><summary><b>Ewaldi-Spielsysteme & Vorlagen</b></summary><nav><select id="template"></select><select id="branch"><option value="0">Grundvariante</option><option value="1">Alternative</option></select><button onclick="loadTemplate()">Vorlage laden</button></nav><div id="templateInfo" style="line-height:1.5"></div></details><details style="background:white;padding:12px;border-radius:8px"><summary><b>Mannschaften & Kader</b></summary><nav><select id="team"></select><button onclick="newTeam()">+ Mannschaft</button><button onclick="renameTeam()">Umbenennen</button><button onclick="deleteTeam()">Mannschaft löschen</button><label>Farbe <input id="teamColor" type="color" style="min-width:40px" onchange="changeColor()"></label></nav><nav><input id="pn" placeholder="Name"><input id="nr" placeholder="Nummer" maxlength="3"><select id="pos"></select><button onclick="addPlayer()">+ Spielerin</button></nav><div id="roster"></div><nav><button onclick="applyTeam(0)">Als eigenes Team aufstellen</button><button onclick="applyTeam(1)">Als Gegner aufstellen</button><button onclick="saveLineup()">Aufstellung speichern</button><button onclick="loadLineup()">Aufstellung laden</button></nav><small>Zum Wechseln einer Spielerin erst ihre Position auf der Tafel antippen (Werkzeug Spieler), dann im Kader auf Einwechseln klicken.</small></details><nav><label>Anzeige <select id="displayMode" onchange="draw()"><option value="position">Position</option><option value="name">Name</option><option value="number">Nummer</option></select></label><span id="selectedInfo"></span></nav><nav id="tools"></nav><nav id="freeTools" aria-label="Freies Spielfeld"></nav><svg id="field" viewBox="0 0 600 400"></svg><nav><button onclick="setup(0)">6:0</button><button onclick="setup(1)">5:1</button><button onclick="undo()">↶ Rückgängig</button><button onclick="clearLines()">Pfeile löschen</button><button onclick="flip()">Ganz-/Halbfeld</button><button onclick="exportImage()">PNG exportieren</button></nav><nav><input id="name" placeholder="Name des Spielzugs"><button onclick="save()">Speichern</button><select id="library"></select><button onclick="load()">Laden</button><button onclick="removeSaved()">Löschen</button></nav><nav><button onclick="captureFrame()">+ Schritt aufnehmen</button><button onclick="stepFrame(-1)">◀</button><span id="frameInfo" style="align-self:center"></span><button onclick="stepFrame(1)">▶</button><button onclick="deleteFrame()">Schritt löschen</button><button onclick="clearFrames()">Animation leeren</button></nav><nav><button onclick="playFrames()">▶ Abspielen</button><button onclick="stopFrames()">■ Stopp</button><select id="speed"><option value="1800">Langsam</option><option value="1000" selected>Normal</option><option value="500">Schnell</option></select><label><input id="loop" type="checkbox" style="min-width:0"> Wiederholen</label><button onclick="fullscreen()">Vollbild</button><button onclick="demo()">Beispiel: Kreuzung</button></nav><small id="status">Spieler und Ball mit dem Finger verschieben. Für Pfeile Werkzeug wählen und auf dem Feld ziehen.</small></main><section id="tacticBoard" hidden aria-label="Tafelmodus">
+  <nav id="tacticToolbar" aria-label="Tafelwerkzeuge"></nav>
+  <div id="fieldViewport"></div>
+  <nav id="tacticActions" aria-label="Tafelaktionen"></nav>
+</section>
+<dialog id="tacticDialog">
+  <form method="dialog"><button class="dismiss" aria-label="Schließen">×</button></form>
+  <div id="dialogContent"></div>
+</dialog>
+<script>
+const svg=document.getElementById('field'), NS='http://www.w3.org/2000/svg';let frames=[],frameIndex=-1,playing=false,raf=0;let players=[],lines=[],history=[],mode='Spieler',drag=null,full=false;const modes=['Spieler','Laufweg','Passweg','Sperre','Freihand'];var courtLayer;function el(tag,a={},txt){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;(courtLayer||svg).append(e);return e}const redoHistory=[];
+function boardState(){
+  return JSON.stringify({players,lines,full,frames,frameIndex,selected});
+}
+function snapshot(state=boardState()){
+  history.push(state);
+  if(history.length>50)history.shift();
+  redoHistory.length=0;
+}
+function restoreHistory(from,to){
+  stopFrames();
+  if(!from.length)return;
+  to.push(boardState());
+  ({players,lines,full,frames,frameIndex,selected}=JSON.parse(from.pop()));
+  frameLabel();
+  draw();
+}
+function undo(){restoreHistory(history,redoHistory)}
+function redo(){restoreHistory(redoHistory,history)}
+function clearLines(){
+  if(!lines.length)return;
+  stopFrames();snapshot();lines=[];draw();
+}
+function setup(f,record=true){let previous=players;stopFrames();if(record)snapshot();selected=-1;frames=[];frameIndex=-1;frameLabel();players=[...[[55,75,'LA'],[150,310,'RL'],[300,350,'RM'],[450,310,'RR'],[545,75,'RA'],[282,248,'KM'],[300,30,'TW']].map(([x,y,t])=>({x,y,t,c:'#1558ad'})),...(f?[[103,135],[157,183],[300,300],[300,214],[443,183],[497,135]]:[[103,135],[157,183],[245,214],[355,214],[443,183],[497,135]]).map(([x,y],i)=>({x,y,t:String(i+1),c:'#c83e45'})),{x:320,y:315,t:'',c:'#f28b16',ball:true}];players.forEach((p,i)=>{p.id="formation-"+i;if(!p.ball)p.side=i>=7?1:0;let old=previous[i];if(old&&!p.ball&&old.team&&!old.ball&&!old.cone&&(old.side??(i>=7?1:0))===(i>=7?1:0)){p.name=old.name;p.number=old.number;p.team=old.team;p.c=old.c}});lines=[];draw()}function flip(){stopFrames();snapshot();full=!full;draw()}function draw(){svg.replaceChildren();courtLayer=null;const rotated=full&&document.body.classList.contains('tactic-view')&&matchMedia('(orientation: landscape)').matches;svg.setAttribute('viewBox',rotated?'0 0 800 600':full?'0 0 600 800':'0 0 600 400');courtLayer=el('g',rotated?{transform:'translate(800 0) rotate(90)'}:{});el('rect',{width:600,height:full?800:400,fill:'#dcb987'});let defs=el('defs');defs.innerHTML='<marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#173454"/></marker>';function half(y,sign){let g=el('g',{transform:`translate(0 ${y}) scale(1 ${sign})`});g.innerHTML='<path d="M84 12 A173 173 0 0 0 257 185 H343 A173 173 0 0 0 516 12" fill="#83b6d2" stroke="white" stroke-width="3"/><path d="M12 101 A259 259 0 0 0 257 271 H343 A259 259 0 0 0 588 101" fill="none" stroke="white" stroke-width="3" stroke-dasharray="12 9"/><rect x="255" y="2" width="90" height="10" fill="white" stroke="#173454"/><path d="M285 214 H315 M290 127 H310" stroke="white" stroke-width="3"/>'}half(0,1);if(full)half(800,-1);el('rect',{x:12,y:12,width:576,height:full?776:388,fill:'none',stroke:'white','stroke-width':3});if(full)el('path',{d:'M12 400 H588',stroke:'white','stroke-width':3});for(let l of lines){let pts=l.pts;el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:l.color||'#173454','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':l.mode==='Passweg'?'9 7':'none','marker-end':['Laufweg','Passweg'].includes(l.mode)?'url(#arrow)':''});if(l.mode==='Sperre'){let a=pts[0],b=pts.at(-1),dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;el('line',{x1:b[0]-dy/n*13,y1:b[1]+dx/n*13,x2:b[0]+dy/n*13,y2:b[1]-dx/n*13,stroke:'#173454','stroke-width':5})}}players.forEach((p,i)=>{const token={fill:p.c,stroke:'white','stroke-width':2,'data-i':i};const tilt=rotated?'rotate(-90 '+p.x+' '+p.y+')':'';if(p.cone)el('polygon',{...token,points:[[p.x,p.y-13],[p.x-12,p.y+10],[p.x+12,p.y+10]].map(pair=>pair.join(',')).join(' '),transform:tilt});else el('circle',{...token,cx:p.x,cy:p.y,r:p.ball?9:17});el('text',{x:p.x,y:p.y+5,'text-anchor':'middle',fill:'white','font-size':document.getElementById('displayMode').value==='name'?10:13,'font-weight':700,'pointer-events':'none',transform:tilt},labelFor(p));if(i===selected)el('circle',{cx:p.x,cy:p.y,r:20,fill:'none',stroke:'#ffdf00','stroke-width':3,'pointer-events':'none'})})}function point(e,clamp=true){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(courtLayer.getScreenCTM().inverse());if(!clamp)return [q.x,q.y];return [Math.max(12,Math.min(588,q.x)),Math.max(12,Math.min(full?788:388,q.y))]}svg.onpointerdown=e=>{
+  if(playing||drag||e.button!==0)return;
+  const [x,y]=point(e,false);
+  if(x<0||x>600||y<0||y>(full?800:400))return;
+  const p=point(e);
+  const target=e.target.closest('[data-i]');
+  const i=target?Number(target.dataset.i):players.findLastIndex(item=>Math.hypot(item.x-p[0],item.y-p[1])<19);
+  if(mode==='Entfernen'){
+    if(i<0)return;
+    snapshot();players.splice(i,1);selected=-1;draw();return;
+  }
+  if(['Blau','Rot','Ball','Hütchen'].includes(mode)){
+    snapshot();
+    const side=Number(mode==='Rot');
+    const cone=mode==='Hütchen',ball=mode==='Ball';
+    const number=players.filter(item=>!item.ball&&!item.cone&&(item.side??Number(item.c==='#c83e45'))===side).length+1;
+    players.push({x:p[0],y:p[1],t:ball||cone?'':String(number),
+      c:cone?'#d85b22':ball?'#f28b16':side?'#c83e45':'#1558ad',
+      ball,cone,side,id:globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2)});
+    selected=players.length-1;draw();return;
+  }
+  const state=boardState();
+  if(mode==='Spieler'){
+    selected=i;
+    document.getElementById('selectedInfo').textContent=i<0?'':('Ausgewählt: '+labelFor(players[i]));
+    draw();
+    if(i<0)return;
+    drag={i,state,pointer:e.pointerId};
+  }else{
+    const l={mode,pts:[p,p]};
+    lines.push(l);
+    drag={l,state,pointer:e.pointerId};
+  }
+  svg.setPointerCapture(e.pointerId);
+};
+svg.onpointermove=e=>{
+  if(drag?.pointer!==e.pointerId)return;
+  const p=point(e);
+  if(drag.i!==undefined){
+    const item=players[drag.i];
+    if(item.x===p[0]&&item.y===p[1])return;
+    item.x=p[0];item.y=p[1];
+  }else if(drag.l.mode==='Freihand')drag.l.pts.push(p);
+  else drag.l.pts[1]=p;
+  drag.changed=true;draw();
+};
+function finishPointer(e,cancelled){
+  if(drag?.pointer!==e.pointerId)return;
+  const action=drag;drag=null;
+  if(cancelled){
+    ({players,lines,full,selected}=JSON.parse(action.state));
+  }else if(action.changed)snapshot(action.state);
+  else if(action.l)lines.pop();
+  draw();
+}
+svg.onpointerup=e=>finishPointer(e,false);
+svg.onpointercancel=svg.onlostpointercapture=e=>finishPointer(e,true);
+function tool(m){mode=m;document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===m);b.setAttribute('aria-pressed',String(b.dataset.tool===m))})}for(let m of modes){let b=document.createElement('button');b.textContent=m;b.dataset.tool=m;b.onclick=()=>tool(m);document.getElementById('tools').append(b)}function data(){try{return JSON.parse(localStorage.getItem('ewaldi-board')||'{}')}catch{return {}}}function refresh(){let s=document.getElementById('library');s.innerHTML='';Object.keys(data()).forEach(k=>s.add(new Option(k,k)))}function save(){let n=document.getElementById('name').value.trim();if(!n)return alert('Bitte Namen eingeben');let d=data();Object.defineProperty(d,n,{value:{players,lines,full,frames},enumerable:true,configurable:true,writable:true});try{localStorage.setItem('ewaldi-board',JSON.stringify(d));refresh();document.getElementById('library').value=n;document.getElementById('status').textContent='Gespeichert: '+n;return true}catch{alert('Lokaler Speicher nicht verfügbar')}}function load(){let n=document.getElementById('library').value,s=data()[n];if(!s)return;stopFrames();snapshot();frames=s.frames||[];frameIndex=-1;frameLabel();selected=-1;players=s.players;lines=s.lines;full=s.full;document.getElementById('name').value=n;draw()}function removeSaved(){let n=document.getElementById('library').value;if(!n||!confirm(n+' löschen?'))return;let d=data();delete d[n];localStorage.setItem('ewaldi-board',JSON.stringify(d));refresh()}function exportImage(){let copy=svg.cloneNode(true);copy.setAttribute('xmlns',NS);const {width,height}=svg.viewBox.baseVal;copy.setAttribute('width',2*width);copy.setAttribute('height',2*height);let u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));let im=new Image();im.onload=()=>{let c=document.createElement('canvas');c.width=2*width;c.height=2*height;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);let a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Ewaldi-Spielzug.png';a.click()};im.src=u}function clone(x){return JSON.parse(JSON.stringify(x))}
 function frameLabel(){document.getElementById('frameInfo').textContent=(frameIndex+1)+' / '+frames.length}
 function captureFrame(){stopFrames();frames.push(clone({players,lines,full}));frameIndex=frames.length-1;frameLabel()}
-function showFrame(i){if(!frames[i])return;frameIndex=i;let f=clone(frames[i]);players=f.players;lines=f.lines;full=f.full;draw();frameLabel()}
+function showFrame(i){if(!frames[i])return;selected=-1;frameIndex=i;let f=clone(frames[i]);players=f.players;lines=f.lines;full=f.full;draw();frameLabel()}
 function stepFrame(d){stopFrames();if(frames.length)showFrame(Math.max(0,Math.min(frames.length-1,frameIndex+d)))}
 function deleteFrame(){stopFrames();if(frameIndex<0)return;frames.splice(frameIndex,1);frameIndex=Math.min(frameIndex,frames.length-1);if(frameIndex>=0)showFrame(frameIndex);frameLabel()}
-function clearFrames(){stopFrames();if(frames.length&&!confirm('Alle Animationsschritte löschen?'))return;frames=[];frameIndex=-1;frameLabel()}
+function clearFrames(){stopFrames();if(!frames.length||!confirm('Alle Animationsschritte löschen?'))return;snapshot();frames=[];frameIndex=-1;frameLabel()}
 function stopFrames(){playing=false;cancelAnimationFrame(raf)}
-function playFrames(){stopFrames();if(frames.length<2)return alert('Bitte mindestens zwei Schritte aufnehmen.');playing=true;showFrame(0);let i=0,start=null;function tick(t){if(!playing)return;if(start===null)start=t;let a=frames[i],b=frames[i+1],q=Math.min(1,(t-start)/Number(document.getElementById('speed').value));players=a.players.map((p,j)=>{let r=b.players[j]||p;return {...p,x:p.x+(r.x-p.x)*q,y:p.y+(r.y-p.y)*q}});lines=a.lines;full=a.full;draw();if(q>=1){i++;showFrame(i);start=null;if(i===frames.length-1){if(!document.getElementById('loop').checked){stopFrames();return}i=0;showFrame(0)}}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}
+function playFrames(){stopFrames();if(frames.length<2)return alert('Bitte mindestens zwei Schritte aufnehmen.');playing=true;showFrame(0);let i=0,start=null;function tick(t){if(!playing)return;if(start===null)start=t;let a=frames[i],b=frames[i+1],q=Math.min(1,(t-start)/Number(document.getElementById('speed').value));players=a.players.map((p,j)=>{let r=p.id?b.players.find(next=>next.id===p.id)||p:b.players[j]||p;return {...p,x:p.x+(r.x-p.x)*q,y:p.y+(r.y-p.y)*q}});lines=b.previewPaths?b.lines:a.lines;full=a.full;draw();if(q>=1){i++;showFrame(i);start=null;if(i===frames.length-1){if(!document.getElementById('loop').checked){stopFrames();return}i=0;showFrame(0)}}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Vollbild wird von diesem Browser nicht unterstützt.')}catch{alert('Vollbild nicht verfügbar.')}}
 function demo(){if(!confirm('Aktuelle Tafel durch Beispiel ersetzen?'))return;setup(0);captureFrame();players[2].x=205;players[2].y=245;players[1].x=300;players[1].y=300;players[13].x=215;players[13].y=240;captureFrame();players[1].y=215;players[13].x=310;players[13].y=215;captureFrame();players[5].x=285;players[5].y=222;players[13].x=285;players[13].y=222;captureFrame();showFrame(0)}
-const positions=['LA','RL','RM','RR','RA','KM','TW'];let selected=-1;let teams;try{teams=JSON.parse(localStorage.getItem('ewaldi-teams-v1')||'null')}catch{};if(!Array.isArray(teams)||!teams.length)teams=[{name:'Ewaldi wC',color:'#1558ad',roster:[]},{name:'Ewaldi wD',color:'#1558ad',roster:[]}];let teamSelect=document.getElementById('team');positions.forEach(p=>document.getElementById('pos').add(new Option(p,p)));function current(){return teams[Number(teamSelect.value)||0]}function persist(){try{localStorage.setItem('ewaldi-teams-v1',JSON.stringify(teams))}catch{alert('Kader konnte nicht dauerhaft gespeichert werden.')}}function refreshTeams(i=0){teamSelect.replaceChildren();teams.forEach((t,j)=>teamSelect.add(new Option(t.name,j)));teamSelect.value=String(i);renderRoster()}teamSelect.onchange=renderRoster;function renderRoster(){let t=current();document.getElementById('teamColor').value=t.color;let root=document.getElementById('roster');root.replaceChildren();t.roster.forEach((p,i)=>{let row=document.createElement('nav');let label=document.createElement('span');label.textContent=p.name+' · '+(p.number||'–')+' · '+p.position;label.style.flex='1';row.append(label);for(let [name,fn] of [['Bearbeiten',()=>editPlayer(i)],['Einwechseln',()=>substitute(i)],['Löschen',()=>{if(confirm(p.name+' löschen?')){t.roster.splice(i,1);persist();renderRoster()}}]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;row.append(b)}root.append(row)})}function newTeam(){let n=prompt('Mannschaftsname');if(!n||!n.trim())return;teams.push({name:n.trim(),color:'#1558ad',roster:[]});persist();refreshTeams(teams.length-1)}function renameTeam(){let n=prompt('Mannschaftsname',current().name);if(n&&n.trim()){current().name=n.trim();persist();refreshTeams(Number(teamSelect.value))}}function deleteTeam(){if(teams.length<2)return alert('Mindestens eine Mannschaft behalten.');if(confirm(current().name+' löschen?')){teams.splice(Number(teamSelect.value),1);persist();refreshTeams()}}function changeColor(){current().color=document.getElementById('teamColor').value;persist()}function addPlayer(){let n=document.getElementById('pn'),r=document.getElementById('nr');if(!n.value.trim())return alert('Bitte Namen eingeben.');current().roster.push({name:n.value.trim(),number:r.value.trim(),position:document.getElementById('pos').value});n.value='';r.value='';persist();renderRoster()}function editPlayer(i){let p=current().roster[i],n=prompt('Name',p.name);if(!n||!n.trim())return;let r=prompt('Trikotnummer',p.number);if(r===null)return;let pos=prompt('Position: '+positions.join(', '),p.position);if(pos===null)return;pos=pos.toUpperCase().trim();if(!positions.includes(pos))return alert('Ungültige Position.');Object.assign(p,{name:n.trim(),number:r.trim(),position:pos});persist();renderRoster()}function labelFor(p){if(p.ball)return '';let m=document.getElementById('displayMode').value;return m==='name'&&p.name?p.name.split(' ')[0].slice(0,9):m==='number'&&p.number?p.number:p.t}function assign(p,r,t){p.name=r?.name||'';p.number=r?.number||'';p.c=t.color;p.team=t.name}function applyTeam(side){stopFrames();snapshot();let t=current(),used=new Set();let slots=side?[0,1,2,3,4,5].map(i=>i+7):[0,1,2,3,4,5,6];slots.forEach((i,j)=>{let pos=positions[j];let k=t.roster.findIndex((r,k)=>!used.has(k)&&r.position===pos);if(k<0)k=t.roster.findIndex((r,k)=>!used.has(k)&&(side?r.position!=='TW':pos==='TW'?r.position==='TW':r.position!=='TW'));if(k>=0)used.add(k);assign(players[i],t.roster[k],t)});draw()}function substitute(i){if(selected<0||!players[selected]||players[selected].ball)return alert('Bitte zuerst eine Spielerin auf dem Feld auswählen.');stopFrames();snapshot();let t=current(),r=t.roster[i],p=players[selected];let other=players.findIndex((q,j)=>j!==selected&&q.team===t.name&&q.name===r.name&&q.number===r.number);if(other>=0){let q=players[other];[q.name,p.name]=[p.name,q.name];[q.number,p.number]=[p.number,q.number];[q.team,p.team]=[p.team,q.team];[q.c,p.c]=[p.c,q.c]}else assign(p,r,t);draw()}function saveLineup(){let n=prompt('Name der Aufstellung','Startaufstellung');if(!n||!n.trim())return;let t=current();t.lineups=t.lineups||[];let existing=t.lineups.findIndex(l=>l.name===n.trim());let l={name:n.trim(),players:clone(players),full};if(existing>=0){if(!confirm('Aufstellung überschreiben?'))return;t.lineups[existing]=l}else t.lineups.push(l);persist()}function loadLineup(){let ls=current().lineups||[];if(!ls.length)return alert('Keine Aufstellung gespeichert.');let n=prompt('Aufstellung wählen:\n'+ls.map((l,i)=>(i+1)+': '+l.name).join('\n'),'1');if(n===null)return;let l=ls[Number(n)-1];if(!l)return alert('Ungültige Auswahl.');stopFrames();snapshot();players=clone(l.players);full=l.full;lines=[];frames=[];frameIndex=-1;frameLabel();selected=-1;draw()}refreshTeams();setup(0);tool('Spieler');refresh();
+const positions=['LA','RL','RM','RR','RA','KM','TW'];let selected=-1;let teams;try{teams=JSON.parse(localStorage.getItem('ewaldi-teams-v1')||'null')}catch{};if(!Array.isArray(teams)||!teams.length)teams=[{name:'Ewaldi wC',color:'#1558ad',roster:[]},{name:'Ewaldi wD',color:'#1558ad',roster:[]}];let teamSelect=document.getElementById('team');positions.forEach(p=>document.getElementById('pos').add(new Option(p,p)));function current(){return teams[Number(teamSelect.value)||0]}function persist(){try{localStorage.setItem('ewaldi-teams-v1',JSON.stringify(teams))}catch{alert('Kader konnte nicht dauerhaft gespeichert werden.')}}function refreshTeams(i=0){teamSelect.replaceChildren();teams.forEach((t,j)=>teamSelect.add(new Option(t.name,j)));teamSelect.value=String(i);renderRoster()}teamSelect.onchange=renderRoster;function renderRoster(){let t=current();document.getElementById('teamColor').value=t.color;let root=document.getElementById('roster');root.replaceChildren();t.roster.forEach((p,i)=>{let row=document.createElement('nav');let label=document.createElement('span');label.textContent=p.name+' · '+(p.number||'–')+' · '+p.position;label.style.flex='1';row.append(label);for(let [name,fn] of [['Bearbeiten',()=>editPlayer(i)],['Einwechseln',()=>substitute(i)],['Löschen',()=>{if(confirm(p.name+' löschen?')){t.roster.splice(i,1);persist();renderRoster()}}]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;row.append(b)}root.append(row)})}function newTeam(){let n=prompt('Mannschaftsname');if(!n||!n.trim())return;teams.push({name:n.trim(),color:'#1558ad',roster:[]});persist();refreshTeams(teams.length-1)}function renameTeam(){let n=prompt('Mannschaftsname',current().name);if(n&&n.trim()){current().name=n.trim();persist();refreshTeams(Number(teamSelect.value))}}function deleteTeam(){if(teams.length<2)return alert('Mindestens eine Mannschaft behalten.');if(confirm(current().name+' löschen?')){teams.splice(Number(teamSelect.value),1);persist();refreshTeams()}}function changeColor(){current().color=document.getElementById('teamColor').value;persist()}function addPlayer(){let n=document.getElementById('pn'),r=document.getElementById('nr');if(!n.value.trim())return alert('Bitte Namen eingeben.');current().roster.push({name:n.value.trim(),number:r.value.trim(),position:document.getElementById('pos').value});n.value='';r.value='';persist();renderRoster()}function editPlayer(i){let p=current().roster[i],n=prompt('Name',p.name);if(!n||!n.trim())return;let r=prompt('Trikotnummer',p.number);if(r===null)return;let pos=prompt('Position: '+positions.join(', '),p.position);if(pos===null)return;pos=pos.toUpperCase().trim();if(!positions.includes(pos))return alert('Ungültige Position.');Object.assign(p,{name:n.trim(),number:r.trim(),position:pos});persist();renderRoster()}function labelFor(p){if(p.ball||p.cone)return '';let m=document.getElementById('displayMode').value;return m==='name'&&p.name?p.name.split(' ')[0].slice(0,9):m==='number'&&p.number?p.number:p.t}function assign(p,r,t){p.name=r?.name||'';p.number=r?.number||'';p.c=t.color;p.team=t.name}function applyTeam(side){stopFrames();snapshot();let t=current(),used=new Set();let slots=players.map((p,i)=>!p.ball&&!p.cone&&(p.side??(p.c==='#c83e45'||(players.length===14&&i>=7)?1:0))===side?i:-1).filter(i=>i>=0);slots.forEach((i,j)=>{let pos=positions[j];let k=t.roster.findIndex((r,k)=>!used.has(k)&&r.position===pos);if(k<0)k=t.roster.findIndex((r,k)=>!used.has(k)&&(side?r.position!=='TW':pos==='TW'?r.position==='TW':r.position!=='TW'));if(k>=0)used.add(k);players[i].side=side;assign(players[i],t.roster[k],t)});draw()}function substitute(i){if(selected<0||!players[selected]||players[selected].ball||players[selected].cone)return alert('Bitte zuerst eine Spielerin auf dem Feld auswählen.');stopFrames();snapshot();let t=current(),r=t.roster[i],p=players[selected];let other=players.findIndex((q,j)=>j!==selected&&q.team===t.name&&q.name===r.name&&q.number===r.number);if(other>=0){let q=players[other];[q.name,p.name]=[p.name,q.name];[q.number,p.number]=[p.number,q.number];[q.team,p.team]=[p.team,q.team];[q.c,p.c]=[p.c,q.c]}else assign(p,r,t);draw()}function saveLineup(){let n=prompt('Name der Aufstellung','Startaufstellung');if(!n||!n.trim())return;let t=current();t.lineups=t.lineups||[];let existing=t.lineups.findIndex(l=>l.name===n.trim());let l={name:n.trim(),players:clone(players),full};if(existing>=0){if(!confirm('Aufstellung überschreiben?'))return;t.lineups[existing]=l}else t.lineups.push(l);persist()}function loadLineup(){let ls=current().lineups||[];if(!ls.length)return alert('Keine Aufstellung gespeichert.');let n=prompt('Aufstellung wählen:\n'+ls.map((l,i)=>(i+1)+': '+l.name).join('\n'),'1');if(n===null)return;let l=ls[Number(n)-1];if(!l)return alert('Ungültige Auswahl.');stopFrames();snapshot();players=clone(l.players);full=l.full;lines=[];frames=[];frameIndex=-1;frameLabel();selected=-1;draw()}refreshTeams();setup(0,false);tool('Spieler');refresh();
 const templates=[
 ['Give & Go','wD / wC','Nach dem Pass sofort in eine freie Lücke starten.','RL passt zu RM und startet zwischen zwei Abwehrspielerinnen. RM spielt zurück.','Ist die Lücke geschlossen, bleibt der Ball bei RM und geht weiter zu RR.',0,[{13:[300,330]},{1:[200,250],13:[300,330]},{1:[200,215],13:[200,215]}],[{13:[300,330]},{1:[200,250],13:[450,310]}]],
 ['Unpredictable 2.0','wC','Abwehr binden und freie Räume erkennen.','RM stößt an, bindet die Mitte und spielt RL in die Lücke.','Schiebt die Abwehr nach links, geht der Ball zu RR.',0,[{2:[300,285],13:[300,285],9:[260,240],10:[330,240]},{1:[190,250],13:[190,250]},{1:[200,210],13:[200,210]}],[{2:[300,285],13:[300,285],9:[260,240],10:[310,240]},{3:[410,250],13:[410,250]}]],
@@ -56,10 +179,435 @@ function opBackup(){let records={};for(let i=0;i<localStorage.length;i++){let k=
 async function opRestore(input){try{let f=input.files[0];if(!f)return;let b=JSON.parse(await f.text());if(b.format!=='ewaldi-backup-1'||!b.records||typeof b.records!=='object')throw Error('Ungültiges Format');let entries=Object.entries(b.records);for(let [k,v] of entries){if(!k.startsWith('ewaldi-')||typeof v!=='string')throw Error('Ungültige Daten');JSON.parse(v)}if(!confirm('Vorhandene Daten mit den Daten der Sicherung überschreiben?'))return;for(let [k,v] of entries)localStorage.setItem(k,v);location.reload()}catch(e){alert('Import fehlgeschlagen: '+e.message)}finally{input.value=''}}
 opRefresh();opLinks();
 </script><script>
+const trainingBlocks=[
+  [
+    {
+      "title": "Passen und Freilaufen",
+      "time": "17:00–17:15",
+      "minutes": 15,
+      "body": "Aufbau: Zwei Felder à 10 × 10 m, je 4–6 Spielerinnen, ein Ball.\n1. Alle bewegen sich frei im Feld.\n2. Ball zu einer Mitspielerin passen und sofort einen neuen Raum suchen.\n3. Passempfängerin startet vor dem Zuspiel. Kein Prellen.\n4. Steigerung: zweiten Ball hinzufügen.\nSo erklärst du es: „Nach dem Pass ist eure Aufgabe nicht beendet. Sucht sofort einen neuen freien\nRaum.“\nCoaching: Saubere Pässe vor Tempo; Blick heben."
+    },
+    {
+      "title": "Passspiel unter Gegnerdruck: 4 gegen 2",
+      "time": "17:15–17:30",
+      "minutes": 15,
+      "body": "Aufbau: 8 × 8 m, vier Angreiferinnen, zwei Verteidigerinnen.\n1. Angriff passt frei im Feld, Abwehr versucht Pässe abzufangen.\n2. Sechs erfolgreiche Pässe ergeben einen Punkt.\n3. Kein Prellen, maximal drei Sekunden Ballbesitz.\n4. Bei Ballverlust Aufgaben wechseln; regelmäßig rotieren.\nSo erklärst du es: „Helft der Spielerin mit Ball. Schafft freie Passwege und zeigt euch an.“\nCoaching: Nicht durch zugestellte Passwege spielen. Auch die Mitspielerinnen sind für sichere Pässe\nverantwortlich."
+    },
+    {
+      "title": "2 gegen 2: Die richtige Lücke finden",
+      "time": "17:30–17:50",
+      "minutes": 20,
+      "body": "Aufbau: Zwei Angreiferinnen, zwei aktive Abwehrspielerinnen zwischen 6 und 9 m, Torhüterin;\nAngriffsbreite 6–8 m.\n1. Erste Angreiferin stößt in den Zwischenraum.\n2. Abwehr reagiert frei. Lücke offen: Durchbruch und Abschluss.\n3. Lücke geschlossen: Pass zur bereits anlaufenden Mitspielerin.\n4. Nach jedem Angriff neu aufstellen oder wechseln.\nSo erklärst du es: „Ist die Lücke offen, geht durch. Wird sie geschlossen, spielt weiter. Wenn zwei\nGegnerinnen zu euch kommen, entsteht woanders Platz.“\nCoaching: Abwehrbewegung nicht vorgeben; keine Kollision erzwingen."
+    },
+    {
+      "title": "3 gegen 3: Bewegung vor Ballannahme",
+      "time": "17:50–18:10",
+      "minutes": 20,
+      "body": "Aufbau: RL, RM, RR gegen drei aktive Abwehrspielerinnen und Torhüterin.\n1. RM beginnt und stößt in eine Lücke. RL und RR beobachten die Abwehr.\n2. Passempfängerin startet rechtzeitig vor dem Zuspiel.\n3. Nach dem Pass wieder lösen und anspielbar werden.\n4. Bis zur guten Torchance weiterspielen. Erste 10 Minuten ohne Prellen, danach bei Bedarf erlaubt.\nSo erklärst du es: „Wartet nicht auf den Ball. Beobachtet vorher die Abwehr und startet rechtzeitig.“\nCoaching: Besonders RR beobachten, auch wenn der Ball links ist. Breite halten und nicht alle\ngleichzeitig in dieselbe Lücke laufen."
+    },
+    {
+      "title": "4 gegen 4: Stoßen, binden, weiterspielen",
+      "time": "18:10–18:30",
+      "minutes": 20,
+      "body": "Aufbau: Drei Rückraumspielerinnen und eine Kreisläuferin gegen vier aktive Abwehrspielerinnen;\nTorhüterin.\n1. RL beginnt mit einer torgefährlichen Stoßbewegung.\n2. Schließt die Abwehr die Lücke, Pass zur Mitte.\n3. RM stößt ebenfalls torgefährlich in den freien Raum.\n4. Je nach Reaktion: Durchbruch, Kreisanspiel oder Pass nach rechts.\n5. KM bewegt sich in freie Räume. Keine feste Passfolge; Rückpässe sind erlaubt.\nSo erklärst du es: „Wenn ihr eine oder zwei Abwehrspielerinnen bindet und weiterspielt, habt ihr\netwas richtig gemacht, auch ohne eigenes Tor.“\nCoaching: Variation: KM durch eine Außenspielerin ersetzen. Spielfeldbreite nutzen."
+    },
+    {
+      "title": "Ewaldi Challenge: Abschlussspiel",
+      "time": "18:30–18:55",
+      "minutes": 25,
+      "body": "Aufbau: 5 gegen 5 oder 6 gegen 6 mit Torhüterinnen.\n1. 10 Minuten ohne Prellen; 2 Minuten Besprechung.\n2. 10 Minuten freies Spiel mit Prellen; 3 Minuten Auswertung.\nSo erklärst du es: „Zeigt, dass ihr gemeinsam freie Räume schaffen und nutzen könnt.“\nCoaching: Wenig von außen reinrufen. Keine Strafpunkte für Fehlpässe.\nWertung: Normales Tor = 1 Punkt; Tor nach gutem Zusammenspiel = 3 Punkte; gute Entscheidung\nbei geschlossener Lücke = 1 Zusatzpunkt (max. einmal pro Angriff)."
+    },
+    {
+      "title": "Gemeinsamer Abschluss",
+      "time": "18:55–19:00",
+      "minutes": 5,
+      "body": "Aufbau: Alle kommen zusammen.\n1. Wann muss ich mich ohne Ball bewegen?\n2. Was mache ich, wenn sich meine Lücke schließt?\n3. Wie kann ich meiner Mitspielerin mit Ball helfen?\nSo erklärst du es: „Erklärt selbst, was heute besser funktioniert hat.“\nCoaching: Antworten der Spielerinnen abwarten.\nTrainer-Spickzettel\nKopf hoch! Abwehr beobachten und freie Räume erkennen.\nNicht auf den Ball warten! Vor der Ballannahme in Bewegung kommen.\nLücke statt Gegnerin! Zwischenräume gezielt angreifen.\nLücke zu? Ball weiter! Keine Durchbrüche erzwingen.\nPass gespielt? Weiterbewegen! Sofort wieder anspielbar werden."
+    }
+  ],
+  [
+    {
+      "title": "Passspiel mit Richtungswechsel",
+      "time": "17:00–17:15",
+      "minutes": 15,
+      "body": "15 Minuten | Orientierung, Bewegung und Passsicherheit\n\nAufbau: Vier bis sechs Spielerinnen in einem Feld von 10 × 10 Metern, ein Ball pro Gruppe.\n\nAblauf:\n\n1. Alle bewegen sich frei im Feld.\n2. Vor dem Anbieten soll die Passempfängerin einen kurzen Richtungswechsel machen.\n3. Der Ball wird in den Lauf gespielt.\n4. Nach dem Pass sucht sich die Passgeberin sofort einen neuen Raum.\n5. Als Steigerung kommt eine aktive Störspielerin hinzu.\n\nSo erklärst du es den Mädels:\n\n„Das Passen und Bewegen klappt mittlerweile richtig gut. Jetzt möchte ich, dass ihr euch noch cleverer freilauft. Täuscht eine Laufrichtung an, wechselt die Richtung und fordert den Ball.“\n\nCoaching: Kopf hoch, Blickkontakt, kontrolliertes Tempo und keine unnötig riskanten Pässe."
+    },
+    {
+      "title": "Vier gegen drei: Passspiel unter Druck",
+      "time": "17:15–17:30",
+      "minutes": 15,
+      "body": "15 Minuten | Freie Mitspielerinnen erkennen\n\nAufbau: Vier Angreiferinnen gegen drei Verteidigerinnen in einem Feld von etwa 10 × 10 Metern.\n\nAblauf:\n\n1. Die Angreiferinnen versuchen, den Ball in den eigenen Reihen zu halten.\n2. Die Abwehr versucht aktiv, Passwege zu schließen und Bälle abzufangen.\n3. Passtäuschungen sind ausdrücklich erwünscht.\n4. Sechs erfolgreiche Pässe ergeben einen Punkt.\n5. Nach 60 bis 90 Sekunden wechseln die Verteidigerinnen.\n\nRegeln: Kein Prellen, maximal drei Sekunden Ballbesitz.\n\nSo erklärst du es den Mädels:\n\n„Ihr habt nur noch eine Spielerin mehr als die Abwehr. Ihr müsst euch gegenseitig helfen. Täuscht einen Pass an, beobachtet die Reaktion der Gegnerinnen und spielt dann dorthin, wo wirklich Platz ist.“\n\nSteigerung: Feld auf 8 × 8 Meter verkleinern, sofern das Passspiel sicher bleibt."
+    },
+    {
+      "title": "Zwei gegen zwei: Abwehrspielerinnen binden",
+      "time": "17:30–17:50",
+      "minutes": 20,
+      "body": "20 Minuten | Durchbruch vorbereiten statt erzwingen\n\nAufbau: Zwei Rückraumspielerinnen, zwei aktive Abwehrspielerinnen und eine Torhüterin. Angriffsbereich etwa sechs bis acht Meter breit.\n\nAblauf:\n\n1. A1 stößt mit Tempo zwischen beide Verteidigerinnen.\n2. Reagiert nur eine Verteidigerin und bleibt der Durchbruch möglich, darf A1 selbst abschließen.\n3. Helfen beide Verteidigerinnen, spielt A1 rechtzeitig zu A2.\n4. A2 startet bereits während der Stoßbewegung und nutzt den entstandenen Raum.\n5. Nach jedem Angriff neu aufstellen und regelmäßig die Positionen wechseln.\n\nSo erklärst du es den Mädels:\n\n„Wenn ihr zwei Gegnerinnen beschäftigt, habt ihr für eure Mitspielerin Platz geschaffen. Ihr müsst dann nicht selbst das Tor werfen. Der richtige Pass ist genauso wertvoll wie ein eigener Treffer.“\n\nCoaching: Torgefährlich anlaufen, aber vor dem Festmachen abspielen. Die Abwehr entscheidet frei, wie sie reagiert."
+    },
+    {
+      "title": "Drei gegen drei: Lücken gemeinsam erzeugen",
+      "time": "17:50–18:10",
+      "minutes": 20,
+      "body": "20 Minuten | Stoßen, binden, weiterspielen\n\nAufbau: Rückraum links, Mitte und rechts gegen drei aktive Abwehrspielerinnen und eine Torhüterin.\n\nAblauf:\n\n1. RL beginnt mit einer torgefährlichen Stoßbewegung.\n2. Schließt die Abwehr die Lücke, wird zu RM weitergespielt.\n3. RM greift den durch die Abwehrbewegung entstandenen Raum an.\n4. RR beobachtet die Situation und startet rechtzeitig, wenn sich auf ihrer Seite eine Chance ergibt.\n5. Ist keine Lücke vorhanden, wird der Angriff neu aufgebaut.\n\nDie dargestellte Passfolge ist nur ein Beispiel. Der Angriff darf jederzeit in beide Richtungen fortgesetzt werden.\n\nSo erklärst du es den Mädels:\n\n„Wir wollen die Abwehr so lange in Bewegung bringen, bis irgendwo eine Lücke entsteht. Jede von euch muss gefährlich sein. Wer gerade keinen Ball hat, bereitet schon die nächste Aktion vor.“\n\nSteigerung: Die Abwehr darf zwischen einer offensiven und einer defensiveren Aufstellung wechseln.\n\nGerade die rechte Rückraumseite würde ich dabei weiterhin besonders beobachten, ohne die Spielerin vor der Mannschaft herauszustellen."
+    },
+    {
+      "title": "Vier gegen vier: Zusammenspiel mit Kreis und Außen",
+      "time": "18:10–18:30",
+      "minutes": 20,
+      "body": "20 Minuten | Mehrere Lösungen für dieselbe Situation\n\nVariante A – Kreisläuferin\n\nVariante B – Außenspielerin\n\nAufbau: Drei Rückraumspielerinnen und eine Kreisläuferin gegen vier Verteidigerinnen. Nach zehn Minuten wird die Kreisläuferin durch eine Außenspielerin ersetzt.\n\nAblauf:\n\n1. Der Rückraum greift die Zwischenräume an.\n2. Die Kreisläuferin bietet sich in freien Räumen an oder bindet durch ihre Position eine Verteidigerin.\n3. Die ballführende Spielerin entscheidet zwischen eigenem Durchbruch, Kreisanspiel und Weiterspielen.\n4. In Variante B hält die Außenspielerin zunächst die Breite.\n5. Rückraum rechts stößt torgefährlich an. Rückt die Außenverteidigerin ein, wird die Außenspielerin angespielt.\n\nSo erklärst du es den Mädels:\n\n„Ihr sollt nicht schon vorher entscheiden, wohin ihr den Ball spielt. Schaut, was die Abwehr macht. Wenn sie euch den Weg zum Tor versperrt, ist vielleicht der Kreis oder Außen frei.“\n\nCoaching: Kein erzwungenes Kreisanspiel. Außen nicht vergessen. Auch der direkte Durchbruch bleibt ausdrücklich erlaubt."
+    },
+    {
+      "title": "Ewaldi Challenge 2.0",
+      "time": "18:30–18:55",
+      "minutes": 25,
+      "body": "25 Minuten | Umsetzung unter Wettkampfbedingungen\n\nSpielt 5 gegen 5 oder 6 gegen 6 mit Torhüterinnen. Verwendet die altersgerechte Abwehrformation.\n\nWertung\n\nReguläres Tor · 1 Punkte\nTor nach dynamischem Zusammenspiel · 2 Punkte\nTor nach Binden und Weiterspielen in eine entstandene Lücke · 3 Punkte\nTor nach Herausspielen einer freien Kreis- oder Außenposition · 3 Punkte\n\nPro Tor zählt nur die höchste zutreffende Wertung.\n\nDie ersten zehn Minuten ohne Prellen spielen. Nach zwei Minuten Besprechung folgen zehn Minuten freies Spiel unter normalen Regeln und drei Minuten Auswertung.\n\nIm freien Spiel würde ich möglichst wenig hineinrufen, damit ihr sehen könnt, ob die Mädels die richtigen Entscheidungen mittlerweile selbst treffen."
+    },
+    {
+      "title": "Abschluss und Trainer-Spickzettel",
+      "time": "18:55–19:00",
+      "minutes": 5,
+      "body": "5 Minuten | Gemeinsame Reflexion\n\nIch würde diese zweite Trainingsstufe wieder über mehrere Einheiten durchführen. Für die wD könnt ihr den Gegnerdruck zunächst etwas reduzieren und die Räume vergrößern. Die wC darf bereits mit voller, regelgerechter Abwehrintensität arbeiten."
+    }
+  ]
+];
+
+const grid=[[195,270],[405,270],[195,365],[405,365]];
+const backcourt=[[148,323,'RL'],[300,350,'RM'],[452,323,'RR']];
+const challenge=[[66,132,'LA'],...backcourt,[534,132,'RA']];
+const challengeDefense=[[113,152],[191,199],[300,227],[409,199],[487,152]];
+// Each animation step supplies new positions and, for a pass or shot, a ball target.
+const trainingScenes=[
+ [
+  {attack:[...grid,[300,330]],area:true,steps:[
+    {move:{1:[365,287]}},{pass:1},{move:{0:[247,299],4:[288,349]}},{pass:4},{move:{1:[415,298]}}]},
+  {attack:grid,defense:[[284,305],[337,330]],area:true,steps:[
+    {move:{2:[224,351],4:[292,288]}},{pass:2},{move:{3:[397,348],5:[295,337]}},{pass:3},{pass:1}]},
+  {attack:[[220,339],[389,337]],defense:[[252,235],[353,235]],goal:true,steps:[
+    {move:{0:[277,274],2:[262,252],3:[316,253]}},{move:{1:[402,270]}},{pass:1},{move:{1:[375,215]}},{pass:[312,18]}]},
+  {attack:backcourt,defense:[[191,216],[300,230],[405,213]],goal:true,start:1,steps:[
+    {move:{1:[280,270],2:[458,278],4:[284,248]}},{pass:2},{move:{1:[310,316],2:[421,234]}},{pass:[316,18]}]},
+  {attack:[...backcourt,[329,231,'KM']],defense:[[153,193],[237,222],[359,222],[446,207]],goal:true,steps:[
+    {move:{0:[193,259],4:[173,224],5:[217,249]}},{pass:1},{move:{1:[293,268],3:[311,209],6:[343,236]}},{pass:3},{pass:[304,18]}]},
+  {attack:challenge,defense:challengeDefense,goal:true,full:true,start:1,steps:[
+    {move:{1:[180,251],6:[166,226],7:[221,247],3:[452,262]}},{pass:2},{pass:3},{move:{3:[436,213]}},{pass:[304,18]}]}
+ ],
+ [
+  {attack:grid,area:true,steps:[
+    {move:{1:[366,275]}},{move:{1:[391,315]}},{pass:1},{move:{0:[247,305],2:[214,344]}},{pass:2}]},
+  {attack:grid,defense:[[283,292],[345,310],[304,349]],area:true,steps:[
+    {move:{4:[243,302],6:[281,338]}},{move:{1:[378,277],5:[346,294],3:[422,354]}},{pass:3},{move:{2:[215,357]}},{pass:2}]},
+  {attack:[[211,341],[415,338]],defense:[[253,237],[349,237]],goal:true,steps:[
+    {move:{0:[285,275],1:[418,284],2:[265,252],3:[311,249]}},{pass:1},{move:{1:[381,223]}},{pass:[311,18]}]},
+  {attack:backcourt,defense:[[192,210],[296,232],[410,212]],goal:true,steps:[
+    {move:{0:[203,264],3:[174,225],4:[235,257],1:[310,311]}},{pass:1},{move:{1:[337,254],4:[294,235],5:[368,243],2:[472,261]}},{pass:2},{move:{2:[439,215]}},{pass:[308,18]}]},
+  {attack:[...backcourt,[309,217,'KM']],defense:[[153,200],[243,221],[363,230],[464,191]],goal:true,start:1,steps:[
+    {move:{1:[307,278],3:[333,217],6:[355,254]}},{pass:3},{pass:[300,18]}]},
+  {attack:challenge,defense:challengeDefense,goal:true,full:true,start:3,steps:[
+    {move:{3:[438,257],8:[430,232],9:[461,186],4:[536,105]}},{pass:4},{move:{4:[503,90]}},{pass:[310,18]}]}
+ ]
+];
+const outsideScene={attack:[...backcourt,[536,117,'RA']],defense:[[153,200],[243,221],[367,222],[484,164]],goal:true,start:2,steps:[
+  {move:{2:[437,242],7:[465,198],3:[535,92]}},{pass:3},{move:{3:[499,84]}},{pass:[309,18]}]};
+
+const byId=id=>document.getElementById(id);
+const tacticBoard=byId('tacticBoard');
+const tacticDialog=byId('tacticDialog');
+const fieldHome=document.createComment('Spielfeld im Trainermodus');
+svg.before(fieldHome);
+svg.setAttribute('aria-label','Handball-Spielfeld');
+const viewKey='ewaldi-view-v1';
+let viewPreference=trRead(viewKey,{});
+let activeExercise=null;
+
+function setView(tactic, persist=true){
+  if(tactic)byId('fieldViewport').append(svg);
+  else fieldHome.after(svg);
+  tacticBoard.hidden=!tactic;
+  document.body.classList.toggle('tactic-view',tactic);
+  if(persist){
+    viewPreference.tactic=tactic;
+    saveView();
+    if(!tactic&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    (tactic?byId('tacticBack'):document.querySelector('header button')).focus({preventScroll:true});
+  }
+  draw();
+}
+function saveView(){
+  try{localStorage.setItem(viewKey,JSON.stringify(viewPreference))}catch{}
+}
+function toggleCourt(){
+  flip();
+  viewPreference.full=full;
+  saveView();
+}
+function emptyCourt(){
+  stopFrames();
+  if(players.length||lines.length||frames.length){
+    snapshot();players=[];lines=[];frames=[];frameIndex=-1;selected=-1;
+    frameLabel();draw();
+  }
+  tool('Spieler');
+}
+function action(parent,label,content,callback){
+  const button=document.createElement('button');
+  button.type='button';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.append(content);
+  button.onclick=callback;
+  parent.append(button);
+  return button;
+}
+function swatch(color,cone=false){
+  const span=document.createElement('span');
+  span.className=cone?'swatch cone':'swatch';
+  span.style.backgroundColor=color;
+  return span;
+}
+
+const toolSpecs=[
+  ['Spieler','✥','Verschieben'],
+  ['Blau',()=>swatch('#1558ad'),'Blaue Spielerin hinzufügen'],
+  ['Rot',()=>swatch('#c83e45'),'Rote Spielerin hinzufügen'],
+  ['Ball',()=>swatch('#f28b16'),'Ball hinzufügen'],
+  ['Hütchen',()=>swatch('#d85b22',true),'Hütchen hinzufügen'],
+  ['Entfernen','−','Einzelnes Element entfernen'],
+  ['Laufweg','↗','Laufweg zeichnen'],
+  ['Passweg','⇢','Passweg zeichnen'],
+  ['Sperre','⊥','Sperre zeichnen'],
+  ['Freihand','∿','Freihand zeichnen']
+];
+for(const [name,icon,label] of toolSpecs){
+  const toolbar=byId('tacticToolbar');
+  const content=()=>typeof icon==='function'?icon():icon;
+  action(toolbar,label,content(),()=>tool(name)).dataset.tool=name;
+  if(!modes.includes(name))action(byId('freeTools'),label,content(),()=>tool(name)).dataset.tool=name;
+}
+const actions=byId('tacticActions');
+action(actions,'Trainermodus','←',()=>setView(false)).id='tacticBack';
+action(actions,'Halbfeld / Ganzfeld','◫',toggleCourt);
+action(actions,'Leeres Spielfeld','▢',emptyCourt);
+action(actions,'Rückgängig','↶',undo);
+action(actions,'Wiederholen','↷',redo);
+action(actions,'Aufstellungen und Spielzüge','▤',openSaved);
+action(actions,'Übungen und Trainerhinweise','📋',openExerciseDialog);
+action(actions,'Animation abspielen','▶',playFrames);
+action(actions,'Animation stoppen','■',stopFrames);
+action(actions,'Vollbild umschalten','⛶',fullscreen);
+const trainerActions=Array.from(document.querySelectorAll('main nav')).find(n=>n.querySelector('[onclick="flip()"]'));
+trainerActions.querySelector('[onclick="flip()"]').onclick=toggleCourt;
+action(trainerActions,'Wiederholen','↷ Wiederholen',redo);
+action(trainerActions,'Leeres Spielfeld','Feld leeren',emptyCourt);
+matchMedia('(orientation: landscape)').addEventListener('change',draw);
+
+function paragraph(parent,content,className){
+  const p=document.createElement('p');
+  p.textContent=content;
+  if(className)p.className=className;
+  parent.append(p);
+}
+function picker(parent,label){
+  const wrapper=document.createElement('label');
+  wrapper.textContent=label+' ';
+  const select=document.createElement('select');
+  wrapper.append(select);
+  parent.append(wrapper);
+  return select;
+}
+function dialog(title){
+  const root=byId('dialogContent');
+  const heading=document.createElement('h2');
+  heading.textContent=title;
+  root.replaceChildren(heading);
+  tacticDialog.showModal();
+  return root;
+}
+function openSaved(){
+  const root=dialog('Aufstellungen und Spielzüge');
+  const menu=picker(root,'Gespeichert');
+  function options(name){
+    refresh();
+    menu.replaceChildren(new Option('Aufstellung auswählen',''));
+    for(const key of Object.keys(data()))menu.add(new Option(key,key));
+    menu.value=name;
+  }
+  options(byId('library').value);
+  action(root,'Laden','Laden',()=>{
+    if(!menu.value)return;
+    byId('library').value=menu.value;
+    load();
+    tacticDialog.close();
+  });
+  const row=document.createElement('nav');
+  const input=document.createElement('input');
+  input.placeholder='Name der Aufstellung';
+  input.setAttribute('aria-label','Name der Aufstellung');
+  input.value=byId('name').value;
+  row.append(input);
+  root.append(row);
+  action(row,'Speichern','Speichern',()=>{
+    const name=input.value.trim();
+    if(!name)return input.focus();
+    if(Object.hasOwn(data(),name)&&!confirm('Aufstellung überschreiben?'))return;
+    byId('name').value=name;
+    if(save())tacticDialog.close();
+  });
+}
+
+const trainingTitles=['Originaltraining · 26.11.2026','Ewaldi Unpredictable 2.0 · Trainingsstufe 2'];
+const sourceNotes=[
+  'Originalplan vom 26.11.2026, Farbfassung. 17:00–19:00 Uhr · Europaschule · wC/wD. Material für die Einheit: Handbälle, ca. 12 Hütchen, Leibchen und zwei Tore. Trinkpausen in die Blöcke integrieren.',
+  'Quelle: Ausarbeitung im Projektchat „Handballspiel analysieren“. Die dort verlinkte PDF-Fassung war separat nicht verfügbar. 120 Minuten · Europaschule · wC/wD.'
+];
+function exerciseControls(root,trainer){
+  const nav=document.createElement('nav');
+  const stage=picker(nav,'Einheit');
+  const exercise=picker(nav,'Übung');
+  const variant=picker(nav,'Variante');
+  variant.parentElement.hidden=true;
+  variant.add(new Option('Kreisläuferin','0'));
+  variant.add(new Option('Außenspielerin','1'));
+  trainingTitles.forEach((title,i)=>stage.add(new Option(title,String(i))));
+  const description=document.createElement('div');
+  root.append(nav,description);
+  const buttons=document.createElement('nav');
+  root.append(buttons);
+  const show=action(buttons,'Animation auf die Tafel laden','Auf der Tafel abspielen',()=>{
+    const s=Number(stage.value),i=Number(exercise.value),alt=variant.value==='1';
+    if((players.length||lines.length||frames.length)&&!confirm('Übung auf die Tafel laden? Mit Rückgängig kannst du die aktuelle Tafel wiederherstellen.'))return;
+    if(tacticDialog.open)tacticDialog.close();
+    loadExercise(s,i,alt);
+  });
+  if(trainer)action(buttons,'In Trainingsplanung übernehmen','Einheit in Trainingsplanung übernehmen',()=>{
+    const s=Number(stage.value);
+    if(trItems.length&&!confirm('Aktuellen Trainingsentwurf ersetzen?'))return;
+    const material=['Handbälle, Hütchen','Handbälle, Hütchen, Leibchen','Handbälle, Leibchen, Hütchen, Tor','Handbälle, Leibchen, Tor','Handbälle, Leibchen, Tor','Handbälle, Leibchen, zwei Tore',''];
+    const values={trTitle:trainingTitles[s],trDate:s?'':'2026-11-26',trTeam:'wC + wD',trSlot:'120'};
+    for(const [id,value] of Object.entries(values))byId(id).value=value;
+    trItems=trainingBlocks[s].map((block,i)=>[block.title,block.minutes,i<2?'Angriff':i===5?'Spielform':i===6?'Sonstiges':'Angriff',block.body,material[i],'']);
+    trRender();
+    byId('trTitle').closest('details').open=true;
+    byId('trTitle').scrollIntoView({block:'center'});
+  });
+  function render(){
+    const s=Number(stage.value),i=Number(exercise.value);
+    const block=trainingBlocks[s][i];
+    variant.parentElement.hidden=s!==1||i!==4;
+    show.hidden=i===6;
+    description.replaceChildren();
+    paragraph(description,block.time+' · '+block.minutes+' Min.');
+    paragraph(description,block.body,'exercise-text');
+    paragraph(description,sourceNotes[s]+(i<6?' Die Animation zeigt eine mögliche Spielsituation.':''),'exercise-source');
+  }
+  function fill(preferred=0){
+    exercise.replaceChildren(...trainingBlocks[Number(stage.value)].map((block,i)=>new Option(block.title,String(i))));
+    exercise.value=String(preferred);
+    render();
+  }
+  stage.onchange=()=>{variant.value='0';fill()};
+  exercise.onchange=()=>{variant.value='0';render()};
+  if(activeExercise){
+    stage.value=String(activeExercise.stage);
+    variant.value=activeExercise.alt?'1':'0';
+  }
+  fill(activeExercise?.index??0);
+}
+function openExerciseDialog(){exerciseControls(dialog('Ewaldi – Trainingsentwicklung'),false)}
+const development=document.createElement('details');
+development.id='trainingDevelopment';
+development.style.cssText='background:white;padding:12px;border-radius:8px;margin:10px 0';
+const summary=document.createElement('summary');
+summary.textContent='Ewaldi – Trainingsentwicklung';
+development.append(summary);
+byId('trTitle').closest('details').after(development);
+exerciseControls(development,true);
+
+function scenePlayer(id,position,side){
+  return {id,x:position[0],y:position[1],t:position[2]??(side?'V':'A'+(Number(id)+1)),
+    c:side?'#c83e45':'#1558ad',side};
+}
+function loadExercise(stage,index,alt){
+  const scene=stage===1&&index===4&&alt?outsideScene:trainingScenes[stage][index];
+  if(!scene)return;
+  stopFrames();snapshot();
+  activeExercise={stage,index,alt};
+  players=scene.attack.map((xy,i)=>scenePlayer(String(i),xy,0));
+  for(const [i,xy] of (scene.defense||[]).entries())players.push(scenePlayer('v'+i,xy,1));
+  full=Boolean(scene.full);
+  if(scene.goal)players.push(scenePlayer('tw',[300,32,'TW'],1));
+  if(full)players.push(scenePlayer('own-tw',[300,768,'TW'],0));
+  if(scene.area){
+    const bounds=index===1&&stage===0?[[177,245],[423,245],[177,383],[423,383]]:[[153,234],[447,234],[153,386],[447,386]];
+    for(const [i,[x,y]] of bounds.entries())players.push({id:'cone-'+i,x,y,t:'',c:'#d85b22',cone:true});
+  }
+  let carrier=scene.start??0;
+  let ball={id:'training-ball',x:players[carrier].x+12,y:players[carrier].y-10,t:'',c:'#f28b16',ball:true};
+  players.push(ball);
+  frames=[];lines=[];frameIndex=-1;selected=-1;
+  captureFrame();
+  for(const step of scene.steps){
+    lines=[];
+    for(const [key,[x,y]] of Object.entries(step.move||{})){
+      const p=players[Number(key)];
+      lines.push({mode:'Laufweg',color:'#197043',pts:[[p.x,p.y],[x,y]]});
+      Object.assign(p,{x,y});
+    }
+    const target=Array.isArray(step.pass)?step.pass:players[step.pass??carrier];
+    const x=Array.isArray(target)?target[0]:target.x+12;
+    const y=Array.isArray(target)?target[1]:target.y-10;
+    if(step.pass!==undefined){
+      lines.push({mode:'Passweg',color:'#124b91',pts:[[ball.x,ball.y],[x,y]]});
+      if(!Array.isArray(step.pass))carrier=step.pass;
+    }
+    Object.assign(ball,{x,y});
+    captureFrame();
+    frames.at(-1).previewPaths=true;
+  }
+  tool('Spieler');
+  setView(true);
+  playFrames();
+}
+full=viewPreference.full===true;
+tool('Spieler');
+setView(viewPreference.tactic===true,false);
+
+</script><script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
- navigator.serviceWorker.register('./sw.js').then(reg => {
- const offer = () => { if (!reg.waiting || document.getElementById('pwaUpdate')) return; const b=document.createElement('button'); b.id='pwaUpdate'; b.textContent='Neue Version verfügbar – aktualisieren'; b.onclick=()=>{if(confirm('Jetzt aktualisieren? Ungespeicherte Änderungen gehen verloren.')) reg.waiting.postMessage('SKIP_WAITING')}; document.querySelector('header').appendChild(b); };
- let controlled=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled) location.reload(); controlled=true;}); offer(); reg.addEventListener('updatefound',()=>{reg.installing?.addEventListener('statechange',offer)}); document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
- }).catch(e=>console.warn('Offline-Installation nicht verfügbar',e));
+  navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).then(registration => {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadStarted = false;
+
+    function offerUpdate() {
+      if (!registration.waiting || !navigator.serviceWorker.controller ||
+          document.getElementById('pwaUpdate')) return;
+      for (const [target, label, content] of [
+        [document.querySelector('header'), 'Neue Version verfügbar – aktualisieren', 'Update verfügbar'],
+        [document.getElementById('tacticActions'), 'Neue Version verfügbar – aktualisieren', '↻']
+      ]) {
+        const button = action(target, label, content, () => {
+          if (confirm('Jetzt aktualisieren? Speichere vorher offene Änderungen.')) {
+            registration.waiting?.postMessage('SKIP_WAITING');
+          }
+        });
+        if (target.tagName === 'HEADER') button.id = 'pwaUpdate';
+      }
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloadStarted) {
+        reloadStarted = true;
+        location.reload();
+      }
+      hadController = true;
+    });
+    function watchInstall() {
+      registration.installing?.addEventListener('statechange', offerUpdate);
+    }
+    registration.addEventListener('updatefound', watchInstall);
+    watchInstall();
+    offerUpdate();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) registration.update().catch(() => {});
+    });
+  }).catch(error => console.warn('Ewaldi-Offline-Modus konnte nicht registriert werden.', error));
 }
 </script></html>
